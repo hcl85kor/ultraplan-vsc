@@ -1,0 +1,49 @@
+{
+  "name": "ultraplan-vsc",
+  "displayName": "Ultraplan for VS Code",
+  "description": "Cloud-based planning via Claude Code Managed Agents API — replicates CLI /ultraplan inside VS Code",
+  "version": "0.1.0",
+  "publisher": "local-dev",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ultraplan-vsc.start",
+        "title": "Ultraplan: Start planning session",
+        "category": "Ultraplan"
+      }
+    ],
+    "configuration": {
+      "title": "Ultraplan",
+      "properties": {
+        "ultraplan.pollIntervalMs": {
+          "type": "number",
+          "default": 3000,
+          "description": "Event poll interval in ms"
+        },
+        "ultraplan.timeoutMinutes": {
+          "type": "number",
+          "default": 90,
+          "description": "Max session wait time in minutes"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.4.0"
+  }
+}
