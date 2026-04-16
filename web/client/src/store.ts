@@ -459,17 +459,29 @@ export const useStore = create<StoreState>((set) => ({
       };
     }),
 
-  pushError: (entry) =>
-    set((st) => ({
-      errors: [
-        ...st.errors,
-        {
-          id: `err_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          ts: Date.now(),
-          ...entry,
-        },
-      ],
-    })),
+  pushError: (entry) => {
+    const full: ErrorEntry = {
+      id: `err_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      ts: Date.now(),
+      ...entry,
+    };
+    set((st) => ({ errors: [...st.errors, full] }));
+    // Phase 6.0-B: forward to server for persistent log.
+    // Skip ws_disconnected — server is unreachable by definition.
+    // Fire-and-forget; swallow failures so logging never cascades.
+    if (full.code !== 'ws_disconnected') {
+      fetch('/api/client-errors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: full.message,
+          context: full.code,
+          url: typeof window !== 'undefined' ? window.location.href : '',
+          ts: new Date(full.ts).toISOString(),
+        }),
+      }).catch(() => {});
+    }
+  },
 
   dismissError: (id) =>
     set((st) => ({ errors: st.errors.filter((e) => e.id !== id) })),

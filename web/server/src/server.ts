@@ -212,6 +212,24 @@ app.delete('/api/sessions/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
+// Phase 6.0-B: accept browser-originated error toasts and append to errors.log.
+// Body shape: { message, context?, stack?, url?, ts? }. Length-capped server-side.
+app.post('/api/client-errors', (req, res) => {
+  const body = (req.body ?? {}) as Partial<{
+    message: string; context: string; stack: string; url: string; ts: string;
+  }>;
+  const message = String(body.message ?? '').slice(0, 2000);
+  logError({
+    source: 'client',
+    message,
+    context: body.context?.slice(0, 200),
+    stack: body.stack?.slice(0, 4000),
+    url: body.url?.slice(0, 500),
+    ts: body.ts ?? new Date().toISOString(),
+  });
+  res.status(204).end();
+});
+
 app.get('/api/search', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   const result = await runSearch({ query: q });
