@@ -2090,3 +2090,60 @@ Phase 5 code landed across all 5 sub-features. Verified via code review + live R
 6. Client-side error logging endpoint (browser toasts → persist)
 
 Use ultraplan for Phase 6 plan generation when starting.
+
+---
+
+## ✅ PHASE 6 COMPLETE (2026-04-16)
+
+Phase 6 was scoped as a **Closure Sprint** after discovery audit revealed the Phase 5 COMPLETE section's "Phase 6 candidates" list was outdated.
+
+### Correction to Phase 5 COMPLETE
+
+The `## ✅ PHASE 5 COMPLETE (2026-04-16)` section above listed Phase 6 candidates by copying PHASE5_PLAN.ai.md's OUT list (F2 Pin + cache warmer, F4 Sub-agent / Investigate, F5 advanced clipboard/search/cross-ref, F3 auto ai-lang compression). **This list was stale**: phases 6.0 through 10.2 had in fact been implemented and E2E-verified in the same commit (71b230f), dated 2026-04-11 in prior NOTES sections. The closeout author did not reconcile old backlogs against the current tree.
+
+Concrete evidence of prior Phase 6–10 completion (all already in 71b230f, unchanged by Phase 6):
+
+- `phase6_thinking_submenu.py` 6/6 · `phase6_investigate.py` 5/5 · `phase6_pin_warmer.py` 8/8
+- `phase7_global_search.py` 11/11 · `phase7_copy_paste.py` 5/5 · `phase7_session_search_tool.py` 5/5
+- `phase8_export_import.py` 14/14
+- `phase9_bundle_and_validation.py` 9/9 · `phase9_branch_indicator.py` 3/3 · `phase9_templates.py` 7/7 · `phase9_keybinds_editor.py` 7/7
+- `phase10_auto_compress.py` 6/6 · `phase10_multi_select.py` 6/6
+
+Total 92 prior e2e assertions passing before Phase 6 work began.
+
+### Phase 6 actual scope — 3 carryovers + docs
+
+| # | Item | Commit | Evidence |
+|---|---|---|---|
+| 6.0-A | `session:deleted` WS broadcast | `aa11715` | `temp/probe_session_deleted.py` PASS — create session → WS connect → DELETE → broadcast received |
+| 6.0-B | `POST /api/client-errors` + client forwarding | `b5e3302` | curl probe → 204 + `errors.log` line with `source:"client"`; ws_disconnected filter verified |
+| 6.0-C | Phase 5 Playwright E2E re-run via CDP Chrome | (no commit) | 26/26 PASS across phase5_1_ui · phase5_1_ask · phase5_2_thinking · phase5_2_strict_followup · phase5_3_session_crud |
+| 6.1 | PHASE6_PLAN.ai.md + PHASE6_PLAN_ko.md + this section | (this commit) | dual-doc rule satisfied |
+
+### Risk gates
+
+- [x] R1 tsx watch distrust — manual server restart performed after 6.0-A and 6.0-B server edits
+- [x] R2 tsc pass ≠ done — real-env probe per sub-phase
+- [x] R4 dual-doc — both `.ai.md` and `_ko.md` produced
+- [x] R5 WS on closed socket — `ws.readyState === ws.OPEN` guard in broadcast loop
+- [x] R6 error log feedback loop — `.catch` + `ws_disconnected` filter + server-side length cap (message 2000, stack 4000, url 500, context 200)
+- [x] R8 historyBuilder thinking regression — phase5_2_strict_followup.py PASS confirms signature preservation unchanged
+
+### What this enables (for future phases)
+
+- Any client viewing a deleted session now gets immediate, visible feedback (toast + session cleared) rather than silent 404s on next action.
+- Browser-side error toasts are now persistent — future debugging of "user reported X happened but I can't reproduce" is easier.
+- Phase 5 UI layer is re-validated end-to-end with a current-commit CDP session, removing the outstanding caveat.
+
+### Phase 7+ candidates (deferred)
+
+From PHASE5_PLAN.ai.md OUT list and `PLAN.md` Phase 6 items that remain untouched:
+
+- Cmd+Shift+V Live reference (previously skipped as "designed too heavily" — revisit if user demand emerges)
+- MCP custom server support
+- Workspace view
+- Embedding-based semantic search
+- Cache statistics UI
+- Claude noise detection
+
+No ultraplan session is open for Phase 7 yet. Start one via `/ultraplan` referencing this NOTES section.
