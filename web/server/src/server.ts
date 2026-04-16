@@ -202,7 +202,13 @@ app.post('/api/sessions', async (req, res) => {
 });
 
 app.delete('/api/sessions/:id', async (req, res) => {
-  await removeSession(req.params.id);
+  const id = req.params.id;
+  await removeSession(id);
+  for (const ws of wss.clients) {
+    if (ws.readyState === ws.OPEN) {
+      sendJson(ws, { type: 'session:deleted', sessionId: id });
+    }
+  }
   res.json({ ok: true });
 });
 

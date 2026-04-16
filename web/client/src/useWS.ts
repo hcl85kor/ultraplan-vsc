@@ -92,6 +92,17 @@ export function useWS(): {
             st.updateSessionPatch(msg.patch as Record<string, unknown>);
             break;
           }
+          case 'session:deleted': {
+            const deletedId = msg.sessionId as string;
+            if (st.currentSession?.id === deletedId) {
+              st.setSession(null);
+              st.pushError({
+                code: 'session_deleted',
+                message: '현재 세션이 삭제되었습니다.',
+              });
+            }
+            break;
+          }
           case 'node:tool_use': {
             st.recordToolUse(
               msg.id as string,
