@@ -1,0 +1,30 @@
+{
+  "name": "cognitive-nodemap-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cognitive Node Map — Anthropic API + WebSocket server (raw OAuth auth)",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc",
+    "probe": "tsx __probes__/run-all.ts",
+    "probe:01": "tsx __probes__/01-auth.ts",
+    "probe:02": "tsx __probes__/02-cache.ts",
+    "probe:03": "tsx __probes__/03-tool.ts",
+    "probe:04": "tsx __probes__/04-stream.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/tokenizer": "^0.0.4",
+    "express": "^4.21.2",
+    "fast-glob": "^3.3.3",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

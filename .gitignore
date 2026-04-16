@@ -2,3 +2,9 @@ node_modules/
 out/
 temp/
 *.vsix
+
+# web subproject — runtime / user data
+web/server/data/
+web/server/errors.log
+web/temp/
+web/server/__probes__/*.log
